@@ -1,119 +1,93 @@
-<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+<div class="page-header">
   <div>
-    <a routerLink="/funnel/dettagli" class="btn btn-link text-decoration-none px-0 mb-2">
-      <i class="bi bi-arrow-left me-1"></i> Torna all’elenco dettagli
-    </a>
-    <h1 class="h2 fw-bold mb-1">{{ isEditMode ? 'Modifica dettaglio funnel' : 'Nuovo dettaglio funnel' }}</h1>
-    <p class="text-secondary mb-0">Gestisci gli step operativi associati alla testata funnel.</p>
+    <h1 class="page-title">{{ isEditMode ? 'Modifica dettaglio funnel' : 'Nuovo dettaglio funnel' }}</h1>
+    <p class="page-subtitle">Gestisci gli step operativi associati alla testata funnel.</p>
   </div>
+  <a mat-stroked-button routerLink="/funnel/dettagli">
+    <mat-icon>arrow_back</mat-icon> Elenco
+  </a>
 </div>
 
 @if (message(); as msg) {
-  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
-    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
-    <div>
-      <div class="fw-semibold">{{ msg.title }}</div>
-      <div>{{ msg.detail }}</div>
-    </div>
-  </div>
-}
-
-@if (isEditMode) {
-  <div class="alert alert-primary rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
-    <i class="bi bi-pencil-square fs-5"></i>
-    <div>
-      <div class="fw-semibold">Modalità modifica attiva</div>
-      <div>La chiave del dettaglio resta bloccata; data e step sono modificabili. Premi <strong>Salva</strong> per aggiornare il dettaglio funnel.</div>
-    </div>
-  </div>
-}
-
-<form [formGroup]="form" (ngSubmit)="save()" novalidate>
-  <div class="row g-4">
-    <div class="col-lg-8">
-      <div class="card gw-card mb-4">
-        <div class="card-header gw-card-header p-4">
-          <div class="gw-section-title">
-            <span class="icon-bubble"><i class="bi bi-list-ol fs-5"></i></span>
-            <div>
-              <h2 class="h5 mb-1">Dati dettaglio funnel</h2>
-              <p class="text-secondary mb-0 small">Campi principali dello step di funnel.</p>
-            </div>
-          </div>
-        </div>
-        <div class="card-body p-4">
-          @if (loading() || loadingLookups()) {
-            <div class="alert alert-light border rounded-4 d-flex align-items-center gap-2">
-              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
-              Caricamento dati in corso...
-            </div>
-          }
-
-          <div class="row g-3">
-            <div class="col-md-6">
-              <div class="form-floating">
-                <select class="form-select" id="dtFuCodice" formControlName="dtFuCodice" [class.is-invalid]="isInvalid('dtFuCodice')">
-                  <option [ngValue]="0">Seleziona funnel</option>
-                  @for (funnel of funnels(); track funnel.funnCodice) {
-                    <option [ngValue]="funnel.funnCodice">{{ getFunnelLabel(funnel.funnCodice) }}</option>
-                  }
-                </select>
-                <label for="dtFuCodice">Funnel *</label>
-                <div class="invalid-feedback">Seleziona un funnel.</div>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="number" min="1" step="1" class="form-control" id="dtFuDetta" formControlName="dtFuDetta" placeholder="Progressivo" [class.is-invalid]="isInvalid('dtFuDetta')">
-                <label for="dtFuDetta">Progressivo dettaglio *</label>
-                <div class="invalid-feedback">Indica un progressivo maggiore di zero.</div>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="date" class="form-control" id="dtFuDataDett" formControlName="dtFuDataDett" [class.is-invalid]="isInvalid('dtFuDataDett')">
-                <label for="dtFuDataDett">Data dettaglio *</label>
-                <div class="invalid-feedback">La data dettaglio è obbligatoria.</div>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="number" min="1" step="1" class="form-control" id="dtFuStep" formControlName="dtFuStep" placeholder="Step" [class.is-invalid]="isInvalid('dtFuStep')">
-                <label for="dtFuStep">Step *</label>
-                <div class="invalid-feedback">Indica uno step maggiore di zero.</div>
-              </div>
-            </div>
-          </div>
-        </div>
+  <mat-card appearance="outlined" [class]="'alert-card alert-' + msg.type" style="margin-bottom:16px">
+    <mat-card-content style="padding:12px 16px">
+      <div class="alert-content">
+        <mat-icon>{{ msg.type === 'success' ? 'check_circle' : msg.type === 'danger' ? 'error' : 'info' }}</mat-icon>
+        <div><strong>{{ msg.title }}</strong><span style="display:block;font-size:13px;margin-top:2px">{{ msg.detail }}</span></div>
+        <button mat-icon-button style="margin-left:auto" (click)="message.set(null)"><mat-icon style="font-size:18px">close</mat-icon></button>
       </div>
-    </div>
+    </mat-card-content>
+  </mat-card>
+}
 
-    <div class="col-lg-4">
-      <div class="card gw-card position-sticky gw-sticky-card">
-        <div class="card-body p-4">
-          <h2 class="h5 fw-bold mb-3">Azioni</h2>
-          <p class="text-secondary small">
-            Il salvataggio usa {{ isEditMode ? 'PUT /api/DettaglioFunnel/{codice}/{progressivo}' : 'POST /api/DettaglioFunnel' }}.
-          </p>
-          <div class="d-grid gap-2">
-            <button type="submit" class="btn btn-gw-primary rounded-pill px-4" [disabled]="saving() || loading()">
-              @if (saving()) {
-                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+@if (loading()) {
+  <div class="spinner-row"><mat-spinner diameter="40"></mat-spinner></div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+
+      <mat-card appearance="outlined" style="border-radius:12px">
+        <mat-card-header><mat-card-title>Dati dettaglio funnel</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <div class="form-grid" style="padding-top:8px">
+
+            <mat-form-field appearance="outline" class="form-field-full" subscriptSizing="dynamic">
+              <mat-label>Funnel *</mat-label>
+              <mat-select formControlName="dtFuCodice">
+                <mat-option [value]="0">Seleziona funnel</mat-option>
+                @for (funnel of funnels(); track funnel.funnCodice) {
+                  <mat-option [value]="funnel.funnCodice">{{ getFunnelLabel(funnel.funnCodice) }}</mat-option>
+                }
+              </mat-select>
+              @if (isInvalid('dtFuCodice')) {
+                <mat-error>Seleziona un funnel.</mat-error>
               }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Progressivo dettaglio *</mat-label>
+              <input matInput type="number" min="1" step="1" formControlName="dtFuDetta" placeholder="Progressivo">
+              @if (isInvalid('dtFuDetta')) {
+                <mat-error>Indica un progressivo maggiore di zero.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Data dettaglio *</mat-label>
+              <input matInput type="date" formControlName="dtFuDataDett">
+              @if (isInvalid('dtFuDataDett')) {
+                <mat-error>La data dettaglio è obbligatoria.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Step *</mat-label>
+              <input matInput type="number" min="1" step="1" formControlName="dtFuStep" placeholder="Step">
+              @if (isInvalid('dtFuStep')) {
+                <mat-error>Indica uno step maggiore di zero.</mat-error>
+              }
+            </mat-form-field>
+
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="sticky-actions" style="border-radius:12px">
+        <mat-card-header><mat-card-title>Azioni</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving() || loading()">
+              @if (saving()) { <mat-spinner diameter="18" style="display:inline-block;margin-right:6px"></mat-spinner> }
               {{ isEditMode ? 'Salva' : 'Crea dettaglio' }}
             </button>
-            <button type="button" class="btn btn-light rounded-pill px-4" (click)="resetForm()" [disabled]="saving()">
-              Ripristina
+            <button mat-stroked-button type="button" (click)="resetForm()" [disabled]="saving()">
+              <mat-icon>restart_alt</mat-icon> Ripristina
             </button>
-            <a class="btn btn-outline-secondary rounded-pill px-4" routerLink="/funnel/dettagli">
-              Annulla
-            </a>
+            <a mat-stroked-button routerLink="/funnel/dettagli">Annulla</a>
           </div>
-        </div>
-      </div>
+        </mat-card-content>
+      </mat-card>
+
     </div>
-  </div>
-</form>
+  </form>
+}

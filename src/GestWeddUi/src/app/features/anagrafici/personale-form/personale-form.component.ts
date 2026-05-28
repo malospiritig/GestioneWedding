@@ -2,6 +2,14 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDividerModule } from '@angular/material/divider';
 import { AnagraficaPersonaleCreateDto, AnagraficaPersonaleDto } from '../../../core/models/anagrafica-personale.model';
 import { UiMessage } from '../../../core/models/api-result.model';
 import { TipologiaPersonaleDto } from '../../../core/models/tipologia.model';
@@ -12,7 +20,11 @@ import { TipologieService } from '../../../core/services/tipologie.service';
 @Component({
   selector: 'app-personale-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule, RouterLink,
+    MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatDividerModule
+  ],
   templateUrl: './personale-form.component.html'
 })
 export class PersonaleFormComponent implements OnInit {
@@ -62,7 +74,7 @@ export class PersonaleFormComponent implements OnInit {
       this.message.set({
         type: 'info',
         title: 'Salvataggio in corso',
-        detail: 'Sto aggiornando l’anagrafica personale sul database.'
+        detail: 'Sto aggiornando l\'anagrafica personale sul database.'
       });
 
       this.personaleService.update(id, dto)
@@ -79,7 +91,7 @@ export class PersonaleFormComponent implements OnInit {
             this.message.set({
               type: 'success',
               title: 'Modifiche salvate',
-              detail: 'L’anagrafica personale è stata aggiornata correttamente.'
+              detail: 'L\'anagrafica personale è stata aggiornata correttamente.'
             });
           },
           error: error => this.setErrorMessage(error)

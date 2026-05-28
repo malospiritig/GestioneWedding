@@ -1,53 +1,29 @@
-<section class="gw-hero gw-hero-pattern p-4 p-lg-5 mb-4">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-8">
-      <a routerLink="/" class="btn btn-sm btn-light rounded-pill px-3 mb-3">
-        <i class="bi bi-arrow-left me-1"></i> Home
-      </a>
-      <h1 class="display-6 fw-bold mb-3">Menu Richieste</h1>
-      <p class="lead mb-0 opacity-75">
-        Gestione operativa delle richieste matrimonio: inserimento, consultazione, modifica e cancellazione.
-      </p>
-    </div>
-    <div class="col-lg-4">
-      <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-3">
-        <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle bg-white text-primary d-inline-grid" style="width:3rem;height:3rem;place-items:center;">
-            <i class="bi bi-card-checklist fs-4"></i>
-          </div>
-          <div>
-            <div class="fw-semibold">Modulo richieste</div>
-            <div class="small opacity-75">Richieste matrimonio</div>
-          </div>
-        </div>
-      </div>
-    </div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Menu Richieste</h1>
+    <p class="page-subtitle">Gestione operativa delle richieste matrimonio: inserimento, consultazione, modifica e cancellazione.</p>
   </div>
-</section>
+  <a mat-stroked-button routerLink="/">
+    <mat-icon>arrow_back</mat-icon> Home
+  </a>
+</div>
 
-<section class="row g-4">
-  <div class="col-12">
-    <div class="card gw-card h-100">
-      <div class="card-body p-4 p-lg-5">
-        <div class="gw-section-title mb-4">
-          <span class="icon-bubble"><i class="bi bi-heart-arrow fs-5"></i></span>
-          <div>
-            <h2 class="h4 mb-1">Richieste matrimonio</h2>
-            <p class="text-secondary mb-0">
-              Gestisci le richieste collegate a cliente, canale, tipologia richiesta, stato e data evento.
-            </p>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-gw-primary rounded-pill px-4" routerLink="/richieste/matrimonio">
-            Apri gestione richieste <i class="bi bi-arrow-right ms-1"></i>
-          </a>
-          <a class="btn btn-outline-secondary rounded-pill px-4" routerLink="/richieste/matrimonio/nuovo">
-            Nuova richiesta <i class="bi bi-plus-lg ms-1"></i>
-          </a>
-        </div>
+<div class="dashboard-grid" style="grid-template-columns:1fr">
+  <mat-card appearance="outlined" class="dashboard-card" style="border-radius:12px">
+    <mat-card-content style="padding:24px">
+      <div class="dashboard-icon">
+        <mat-icon>favorite</mat-icon>
       </div>
-    </div>
-  </div>
-</section>
+      <h2 style="margin:12px 0 4px;font-size:18px;font-weight:600">Richieste matrimonio</h2>
+      <p style="color:#666;font-size:13px;margin:0 0 16px">Gestisci le richieste collegate a cliente, canale, tipologia richiesta, stato e data evento.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a mat-flat-button color="primary" routerLink="/richieste/matrimonio">
+          <mat-icon>arrow_forward</mat-icon> Apri gestione
+        </a>
+        <a mat-stroked-button routerLink="/richieste/matrimonio/nuovo">
+          <mat-icon>add</mat-icon> Nuova richiesta
+        </a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

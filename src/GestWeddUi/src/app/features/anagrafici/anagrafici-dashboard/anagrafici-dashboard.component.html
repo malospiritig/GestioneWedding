@@ -1,92 +1,64 @@
-<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+<div class="page-header">
   <div>
-    <a routerLink="/" class="btn btn-link text-decoration-none px-0 mb-2">
-      <i class="bi bi-arrow-left me-1"></i> Torna alla home
-    </a>
-    <h1 class="h2 fw-bold mb-1">Menu anagrafici</h1>
-    <p class="text-secondary mb-0">Scegli il modulo anagrafico o la tabella di tipologia da consultare o aggiornare.</p>
+    <h1 class="page-title">Anagrafici</h1>
+    <p class="page-subtitle">Gestione clienti, personale e tipologie</p>
   </div>
-  <span class="badge rounded-pill text-bg-light border px-3 py-2">
-    <i class="bi bi-diagram-3 me-1 text-primary"></i> Area gestionale
-  </span>
+  <a mat-stroked-button routerLink="/">
+    <mat-icon>arrow_back</mat-icon> Home
+  </a>
 </div>
 
-<div class="row g-4">
-  <div class="col-xl-4">
-    <div class="card gw-card h-100 overflow-hidden">
-      <div class="card-header gw-card-header p-4">
-        <div class="gw-section-title">
-          <span class="icon-bubble"><i class="bi bi-people fs-5"></i></span>
-          <div>
-            <h2 class="h4 mb-1">Anagrafica clienti</h2>
-            <p class="text-secondary mb-0 small">Gestione completa dei clienti registrati.</p>
-          </div>
-        </div>
-      </div>
-      <div class="card-body p-4 d-flex flex-column justify-content-between">
-        <p class="text-secondary mb-4">
-          Accedi alla gestione dei clienti per consultare, creare, aggiornare o rimuovere le anagrafiche cliente.
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-          <a routerLink="/anagrafici/clienti" class="btn btn-gw-primary rounded-pill px-4">
-            Gestisci clienti
-          </a>
-          <a routerLink="/anagrafici/clienti/nuovo" class="btn btn-outline-primary rounded-pill px-4">
-            Nuovo cliente
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
+<div class="dashboard-grid">
 
-  <div class="col-xl-4">
-    <div class="card gw-card h-100 overflow-hidden">
-      <div class="card-header gw-card-header p-4">
-        <div class="gw-section-title">
-          <span class="icon-bubble"><i class="bi bi-briefcase fs-5"></i></span>
-          <div>
-            <h2 class="h4 mb-1">Anagrafica personale</h2>
-            <p class="text-secondary mb-0 small">Gestione completa dello staff e dei collaboratori.</p>
-          </div>
-        </div>
+  <mat-card appearance="outlined" class="dashboard-card">
+    <mat-card-content style="padding: 24px">
+      <div class="dashboard-icon">
+        <mat-icon>people</mat-icon>
       </div>
-      <div class="card-body p-4 d-flex flex-column justify-content-between">
-        <p class="text-secondary mb-4">
-          Accedi alla gestione del personale per consultare, creare, aggiornare o rimuovere le anagrafiche dello staff.
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-          <a routerLink="/anagrafici/personale" class="btn btn-gw-primary rounded-pill px-4">
-            Gestisci personale
-          </a>
-          <a routerLink="/anagrafici/personale/nuovo" class="btn btn-outline-primary rounded-pill px-4">
-            Nuovo personale
-          </a>
-        </div>
+      <h3 style="margin: 0 0 6px; font-size:16px; font-weight:500">Clienti</h3>
+      <p style="margin: 0 0 16px; font-size:13px; color:#757575">Anagrafica completa dei clienti.</p>
+      <div style="display:flex; gap:8px">
+        <a mat-stroked-button routerLink="/anagrafici/clienti">
+          <mat-icon>list</mat-icon> Elenco
+        </a>
+        <a mat-flat-button color="primary" routerLink="/anagrafici/clienti/nuovo">
+          <mat-icon>add</mat-icon> Nuovo
+        </a>
       </div>
-    </div>
-  </div>
+    </mat-card-content>
+  </mat-card>
 
-  <div class="col-xl-4">
-    <div class="card gw-card h-100 overflow-hidden">
-      <div class="card-header gw-card-header p-4">
-        <div class="gw-section-title">
-          <span class="icon-bubble"><i class="bi bi-tags fs-5"></i></span>
-          <div>
-            <h2 class="h4 mb-1">Tipologie</h2>
-            <p class="text-secondary mb-0 small">Gestione delle tabelle di classificazione del sistema.</p>
-          </div>
-        </div>
+  <mat-card appearance="outlined" class="dashboard-card">
+    <mat-card-content style="padding: 24px">
+      <div class="dashboard-icon" style="background:#f3e5f5">
+        <mat-icon style="color:#7b1fa2">badge</mat-icon>
       </div>
-      <div class="card-body p-4 d-flex flex-column justify-content-between">
-        <p class="text-secondary mb-4">
-          Accedi alle tipologie per configurare canali, clienti, personale, richieste e stati operativi.
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-          <a routerLink="/anagrafici/tipologie" class="btn btn-gw-primary rounded-pill px-4">
-            Gestisci tipologie
-          </a>
-        </div>
+      <h3 style="margin: 0 0 6px; font-size:16px; font-weight:500">Personale</h3>
+      <p style="margin: 0 0 16px; font-size:13px; color:#757575">Anagrafica del personale operativo.</p>
+      <div style="display:flex; gap:8px">
+        <a mat-stroked-button routerLink="/anagrafici/personale">
+          <mat-icon>list</mat-icon> Elenco
+        </a>
+        <a mat-flat-button color="primary" routerLink="/anagrafici/personale/nuovo">
+          <mat-icon>add</mat-icon> Nuovo
+        </a>
       </div>
-    </div>
-  </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="dashboard-card">
+    <mat-card-content style="padding: 24px">
+      <div class="dashboard-icon" style="background:#fff3e0">
+        <mat-icon style="color:#e65100">category</mat-icon>
+      </div>
+      <h3 style="margin: 0 0 6px; font-size:16px; font-weight:500">Tipologie</h3>
+      <p style="margin: 0 0 16px; font-size:13px; color:#757575">5 moduli: cliente, personale, richiesta, canale, stato.</p>
+      <div style="display:flex; gap:8px">
+        <a mat-stroked-button routerLink="/anagrafici/tipologie">
+          <mat-icon>list</mat-icon> Gestisci
+        </a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
 </div>

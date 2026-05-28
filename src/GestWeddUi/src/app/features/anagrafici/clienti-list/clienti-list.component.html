@@ -1,151 +1,140 @@
-<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+<!-- Header -->
+<div class="page-header">
   <div>
-    <a routerLink="/anagrafici" class="btn btn-link text-decoration-none px-0 mb-2">
-      <i class="bi bi-arrow-left me-1"></i> Torna al menu anagrafici
-    </a>
-    <h1 class="h2 fw-bold mb-1">Anagrafica clienti</h1>
-    <p class="text-secondary mb-0">Elenco completo dei clienti con azioni di dettaglio, modifica e cancellazione.</p>
+    <h1 class="page-title">Anagrafica Clienti</h1>
+    <p class="page-subtitle">Elenco e gestione dei clienti registrati</p>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="loadClienti()" [disabled]="loading()">
-      <i class="bi bi-arrow-clockwise me-1"></i> Aggiorna
+  <div class="header-actions">
+    <button mat-stroked-button (click)="loadClienti()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon> Aggiorna
     </button>
-    <a routerLink="/anagrafici/clienti/nuovo" class="btn btn-gw-primary rounded-pill px-4">
-      <i class="bi bi-person-plus me-1"></i> Nuovo cliente
+    <a mat-flat-button color="primary" routerLink="/anagrafici/clienti/nuovo">
+      <mat-icon>add</mat-icon> Nuovo Cliente
     </a>
   </div>
 </div>
 
+<!-- Alert -->
 @if (message(); as msg) {
-  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
-    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
-    <div>
-      <div class="fw-semibold">{{ msg.title }}</div>
-      <div>{{ msg.detail }}</div>
-    </div>
-  </div>
+  <mat-card appearance="outlined" [class]="'alert-card alert-' + msg.type" style="margin-bottom:16px">
+    <mat-card-content style="padding:12px 16px">
+      <div class="alert-content">
+        <mat-icon>{{ msg.type === 'success' ? 'check_circle' : msg.type === 'danger' ? 'error' : 'info' }}</mat-icon>
+        <div>
+          <strong>{{ msg.title }}</strong>
+          <span style="display:block; font-size:13px; margin-top:2px">{{ msg.detail }}</span>
+        </div>
+        <button mat-icon-button style="margin-left:auto" (click)="message.set(null)">
+          <mat-icon style="font-size:18px">close</mat-icon>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
 }
 
-<div class="card gw-card mb-4">
-  <div class="card-body p-4">
-    <div class="row g-3 align-items-center">
-      <div class="col-lg-7">
-        <div class="input-group input-group-lg">
-          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input class="form-control" type="search" placeholder="Cerca per codice, nome, CF, P.IVA, email o contatto" [value]="searchTerm()" (input)="onSearch($any($event.target).value)">
-        </div>
-      </div>
-      <div class="col-lg-5">
-        <div class="d-flex flex-wrap justify-content-lg-end gap-2">
-          <span class="badge rounded-pill text-bg-light border px-3 py-2">
-            Totale: {{ clienti().length }}
-          </span>
-          <span class="badge rounded-pill text-bg-light border px-3 py-2">
-            Filtrati: {{ filteredClienti().length }}
-          </span>
-          <span class="badge rounded-pill text-bg-light border px-3 py-2">
-            Endpoint: GET /api/AnagraficaClienti
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="card gw-card overflow-hidden">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0 gw-data-table">
-      <thead>
-        <tr>
-          <th>Codice</th>
-          <th>Cliente</th>
-          <th>CF / P.IVA</th>
-          <th>Contatti</th>
-          <th>Provincia</th>
-          <th class="text-end">Azioni</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td colspan="6" class="text-center py-5">
-              <div class="spinner-border text-primary me-2" role="status"></div>
-              Caricamento clienti in corso...
-            </td>
-          </tr>
-        } @else if (filteredClienti().length === 0) {
-          <tr>
-            <td colspan="6" class="text-center py-5 text-secondary">
-              <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-              Nessun cliente trovato.
-            </td>
-          </tr>
-        } @else {
-          @for (cliente of filteredClienti(); track cliente.cliCodice) {
-            <tr>
-              <td><span class="badge text-bg-primary-subtle text-primary-emphasis border">#{{ cliente.cliCodice }}</span></td>
-              <td>
-                <div class="fw-semibold">{{ cliente.cliNomeCompleto }}</div>
-                <div class="small text-secondary">Tipo cliente: {{ cliente.cliTipo }}</div>
-              </td>
-              <td>
-                <div class="small"><span class="text-secondary">CF:</span> {{ cliente.cliCf || '-' }}</div>
-                <div class="small"><span class="text-secondary">P.IVA:</span> {{ cliente.cliPiva || '-' }}</div>
-              </td>
-              <td>
-                <div class="small"><i class="bi bi-telephone me-1"></i>{{ cliente.cliContatto || '-' }}</div>
-                <div class="small"><i class="bi bi-envelope me-1"></i>{{ cliente.cliEmail || '-' }}</div>
-              </td>
-              <td>{{ cliente.cliProvincia || '-' }}</td>
-              <td class="text-end">
-                <div class="btn-group btn-group-sm" role="group" aria-label="Azioni cliente">
-                  <a class="btn btn-outline-primary" [routerLink]="['/anagrafici/clienti', cliente.cliCodice]" title="Visualizza">
-                    <i class="bi bi-eye"></i>
-                  </a>
-                  <a class="btn btn-outline-secondary" [routerLink]="['/anagrafici/clienti', cliente.cliCodice, 'modifica']" title="Modifica">
-                    <i class="bi bi-pencil-square"></i>
-                  </a>
-                  <button type="button" class="btn btn-outline-danger" (click)="askDelete(cliente)" title="Cancella">
-                    <i class="bi bi-trash3"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </div>
-</div>
-
-@if (clienteDaEliminare(); as cliente) {
-  <div class="gw-modal-backdrop"></div>
-  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow-lg">
-        <div class="modal-header border-0 pb-0">
-          <h2 class="modal-title h5">
-            <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Conferma cancellazione
-          </h2>
-          <button type="button" class="btn-close" aria-label="Chiudi" (click)="cancelDelete()"></button>
-        </div>
-        <div class="modal-body">
-          <p class="mb-1">Vuoi cancellare definitivamente il cliente?</p>
-          <div class="p-3 rounded-4 bg-light border mt-3">
-            <div class="fw-semibold">{{ cliente.cliNomeCompleto }}</div>
-            <div class="small text-secondary">Codice {{ cliente.cliCodice }}</div>
-          </div>
-        </div>
-        <div class="modal-footer border-0 pt-0">
-          <button type="button" class="btn btn-light rounded-pill px-4" (click)="cancelDelete()" [disabled]="deleting()">Annulla</button>
-          <button type="button" class="btn btn-danger rounded-pill px-4" (click)="confirmDelete()" [disabled]="deleting()">
-            @if (deleting()) {
-              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            }
-            Cancella
+<!-- Ricerca -->
+<mat-card appearance="outlined" style="margin-bottom:16px; border-radius:12px">
+  <mat-card-content style="padding:16px">
+    <div class="search-row">
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-label>Cerca cliente</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [value]="searchTerm()" (input)="onSearch($any($event.target).value)"
+               placeholder="Nome, CF, P.IVA, email...">
+        @if (searchTerm()) {
+          <button matSuffix mat-icon-button (click)="onSearch('')" aria-label="Cancella">
+            <mat-icon>close</mat-icon>
           </button>
-        </div>
+        }
+      </mat-form-field>
+      <div class="count-chips">
+        <mat-chip>Totale: {{ clienti().length }}</mat-chip>
+        <mat-chip>Filtrati: {{ filteredClienti().length }}</mat-chip>
       </div>
     </div>
-  </div>
-}
+  </mat-card-content>
+</mat-card>
+
+<!-- Tabella -->
+<mat-card appearance="outlined" class="table-card">
+  @if (loading()) {
+    <div class="spinner-row">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (filteredClienti().length === 0) {
+    <div class="empty-state">
+      <mat-icon>people_outline</mat-icon>
+      <p>Nessun cliente trovato</p>
+    </div>
+  } @else {
+    <div style="overflow-x:auto">
+      <table mat-table [dataSource]="dataSource" matSort style="width:100%">
+
+        <!-- Codice -->
+        <ng-container matColumnDef="cliCodice">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Codice</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="code-badge">#{{ c.cliCodice }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Nome -->
+        <ng-container matColumnDef="cliNomeCompleto">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Cliente</th>
+          <td mat-cell *matCellDef="let c">
+            <div style="font-weight:500">{{ c.cliNomeCompleto }}</div>
+            <div style="font-size:12px; color:#9e9e9e">Tipo #{{ c.cliTipo }}</div>
+          </td>
+        </ng-container>
+
+        <!-- CF/PIVA -->
+        <ng-container matColumnDef="cliCf">
+          <th mat-header-cell *matHeaderCellDef>CF / P.IVA</th>
+          <td mat-cell *matCellDef="let c">
+            <div style="font-size:13px; font-family:monospace">{{ c.cliCf ?? '—' }}</div>
+            <div style="font-size:12px; color:#9e9e9e; font-family:monospace">{{ c.cliPiva ?? '' }}</div>
+          </td>
+        </ng-container>
+
+        <!-- Contatti -->
+        <ng-container matColumnDef="contatti">
+          <th mat-header-cell *matHeaderCellDef>Contatti</th>
+          <td mat-cell *matCellDef="let c">
+            <div style="font-size:13px">{{ c.cliContatto ?? '—' }}</div>
+            <div style="font-size:12px; color:#9e9e9e">{{ c.cliEmail ?? '' }}</div>
+          </td>
+        </ng-container>
+
+        <!-- Provincia -->
+        <ng-container matColumnDef="cliProvincia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Prov.</th>
+          <td mat-cell *matCellDef="let c">
+            <span style="font-weight:500; font-size:13px">{{ c.cliProvincia ?? '—' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Azioni -->
+        <ng-container matColumnDef="azioni">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let c">
+            <div class="action-buttons">
+              <a mat-icon-button [routerLink]="['/anagrafici/clienti', c.cliCodice]" matTooltip="Dettaglio">
+                <mat-icon>visibility</mat-icon>
+              </a>
+              <a mat-icon-button [routerLink]="['/anagrafici/clienti', c.cliCodice, 'modifica']" matTooltip="Modifica">
+                <mat-icon>edit</mat-icon>
+              </a>
+              <button mat-icon-button color="warn" (click)="askDelete(c)" [disabled]="deleting()" matTooltip="Elimina">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+    <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+  }
+</mat-card>

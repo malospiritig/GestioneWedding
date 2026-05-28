@@ -1,6 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AnagraficaClienteDto } from '../../../core/models/anagrafica-cliente.model';
 import { UiMessage } from '../../../core/models/api-result.model';
 import { RichiestaMatrimonioDto } from '../../../core/models/richiesta-matrimonio.model';
@@ -9,11 +16,16 @@ import { AnagraficaClientiService } from '../../../core/services/anagrafica-clie
 import { GestWeddApiError } from '../../../core/services/api-error.interceptor';
 import { RichiesteMatrimonioService } from '../../../core/services/richieste-matrimonio.service';
 import { TipologieService } from '../../../core/services/tipologie.service';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-richieste-matrimonio-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    MatCardModule, MatButtonModule, MatIconModule,
+    MatProgressSpinnerModule, MatChipsModule, MatDividerModule, MatDialogModule
+  ],
   templateUrl: './richieste-matrimonio-detail.component.html'
 })
 export class RichiesteMatrimonioDetailComponent implements OnInit {
@@ -22,6 +34,7 @@ export class RichiesteMatrimonioDetailComponent implements OnInit {
   private readonly richiesteService = inject(RichiesteMatrimonioService);
   private readonly clientiService = inject(AnagraficaClientiService);
   private readonly tipologieService = inject(TipologieService);
+  private readonly dialog = inject(MatDialog);
 
   readonly loading = signal(false);
   readonly deleting = signal(false);
@@ -31,7 +44,6 @@ export class RichiesteMatrimonioDetailComponent implements OnInit {
   readonly tipologieCanale = signal<TipologiaCanaleDto[]>([]);
   readonly tipologieStato = signal<TipologiaStatoDto[]>([]);
   readonly message = signal<UiMessage | null>(null);
-  readonly showDeleteConfirm = signal(false);
 
   readonly richiestaId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -67,12 +79,21 @@ export class RichiesteMatrimonioDetailComponent implements OnInit {
       });
   }
 
-  askDelete(): void {
-    this.showDeleteConfirm.set(true);
-  }
-
-  cancelDelete(): void {
-    this.showDeleteConfirm.set(false);
+  onDeleteClick(): void {
+    const richiesta = this.richiesta();
+    if (!richiesta) return;
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Elimina richiesta matrimonio',
+        message: `Confermi l'eliminazione della richiesta #${richiesta.riMaCodice}?`,
+        confirmLabel: 'Elimina',
+        dangerous: true
+      } satisfies ConfirmDialogData
+    });
+    ref.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
+      this.confirmDelete();
+    });
   }
 
   confirmDelete(): void {

@@ -1,47 +1,31 @@
-<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+<div class="page-header">
   <div>
-    <a routerLink="/anagrafici" class="btn btn-link text-decoration-none px-0 mb-2">
-      <i class="bi bi-arrow-left me-1"></i> Torna al menu anagrafici
-    </a>
-    <h1 class="h2 fw-bold mb-1">Tipologie anagrafiche</h1>
-    <p class="text-secondary mb-0">Gestione delle tabelle di dominio usate dalle anagrafiche e dalle richieste.</p>
+    <h1 class="page-title">Tipologie anagrafiche</h1>
+    <p class="page-subtitle">Gestione delle tabelle di dominio usate dalle anagrafiche e dalle richieste.</p>
   </div>
-  <span class="badge rounded-pill text-bg-light border px-3 py-2">
-    <i class="bi bi-layers me-1"></i> 5 moduli CRUD
-  </span>
+  <a mat-stroked-button routerLink="/anagrafici">
+    <mat-icon>arrow_back</mat-icon> Menu anagrafici
+  </a>
 </div>
 
-<div class="row g-4">
+<div class="dashboard-grid">
   @for (tipologia of tipologie; track tipologia.kind) {
-    <div class="col-md-6 col-xl-4">
-      <div class="card gw-card h-100">
-        <div class="card-body p-4 d-flex flex-column">
-          <div class="gw-section-title mb-3">
-            <span class="icon-bubble"><i class="bi {{ tipologia.icon }} fs-5"></i></span>
-            <div>
-              <h2 class="h5 mb-1">{{ tipologia.title }}</h2>
-              <p class="text-secondary mb-0">{{ tipologia.description }}</p>
-            </div>
-          </div>
-
-          <div class="d-flex flex-wrap gap-2 mb-4">
-            <span class="badge rounded-pill gw-summary-pill">Elenco</span>
-            <span class="badge rounded-pill gw-summary-pill">Dettaglio</span>
-            <span class="badge rounded-pill gw-summary-pill">Nuovo</span>
-            <span class="badge rounded-pill gw-summary-pill">Modifica</span>
-            <span class="badge rounded-pill gw-summary-pill">Cancella</span>
-          </div>
-
-          <div class="mt-auto d-flex flex-wrap gap-2">
-            <a class="btn btn-gw-primary rounded-pill px-4" [routerLink]="tipologia.listRoute">
-              Gestisci <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-            <a class="btn btn-outline-primary rounded-pill px-4" [routerLink]="[tipologia.listRoute, 'nuovo']">
-              Nuovo
-            </a>
-          </div>
+    <mat-card appearance="outlined" class="dashboard-card" style="border-radius:12px">
+      <mat-card-content style="padding:24px">
+        <div class="dashboard-icon">
+          <mat-icon>category</mat-icon>
         </div>
-      </div>
-    </div>
+        <h2 style="margin:12px 0 4px;font-size:16px;font-weight:600">{{ tipologia.title }}</h2>
+        <p style="color:#666;font-size:13px;margin:0 0 16px">{{ tipologia.description }}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a mat-flat-button color="primary" [routerLink]="tipologia.listRoute">
+            <mat-icon>settings</mat-icon> Gestisci
+          </a>
+          <a mat-stroked-button [routerLink]="[tipologia.listRoute, 'nuovo']">
+            <mat-icon>add</mat-icon> Nuovo
+          </a>
+        </div>
+      </mat-card-content>
+    </mat-card>
   }
 </div>

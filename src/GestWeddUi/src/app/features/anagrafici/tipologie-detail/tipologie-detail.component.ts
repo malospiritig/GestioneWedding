@@ -1,6 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { UiMessage } from '../../../core/models/api-result.model';
 import {
   TIPOLOGIE_CONFIG,
@@ -12,23 +19,28 @@ import {
 } from '../../../core/models/tipologia.model';
 import { GestWeddApiError } from '../../../core/services/api-error.interceptor';
 import { TipologieService } from '../../../core/services/tipologie.service';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-tipologie-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    MatCardModule, MatButtonModule, MatIconModule,
+    MatProgressSpinnerModule, MatChipsModule, MatDividerModule, MatDialogModule
+  ],
   templateUrl: './tipologie-detail.component.html'
 })
 export class TipologieDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tipologieService = inject(TipologieService);
+  private readonly dialog = inject(MatDialog);
 
   readonly loading = signal(false);
   readonly deleting = signal(false);
   readonly item = signal<TipologiaDto | null>(null);
   readonly message = signal<UiMessage | null>(null);
-  readonly confirmDeleteVisible = signal(false);
   readonly config = signal<TipologiaConfig>(TIPOLOGIE_CONFIG.cliente);
 
   itemId: number | null = null;
@@ -71,12 +83,23 @@ export class TipologieDetailComponent implements OnInit {
       });
   }
 
-  openDeleteConfirm(): void {
-    this.confirmDeleteVisible.set(true);
-  }
-
-  closeDeleteConfirm(): void {
-    this.confirmDeleteVisible.set(false);
+  onDeleteClick(): void {
+    const item = this.item();
+    if (!item) return;
+    const config = this.config();
+    const descrizione = getTipologiaDescrizione(config, item);
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: `Elimina ${config.singularTitle}`,
+        message: `Confermi l'eliminazione di "${descrizione}"?`,
+        confirmLabel: 'Elimina',
+        dangerous: true
+      } satisfies ConfirmDialogData
+    });
+    ref.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
+      this.confirmDelete();
+    });
   }
 
   confirmDelete(): void {

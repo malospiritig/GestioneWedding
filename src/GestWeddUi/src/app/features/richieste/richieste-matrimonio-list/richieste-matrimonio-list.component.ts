@@ -1,6 +1,18 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AnagraficaClienteDto } from '../../../core/models/anagrafica-cliente.model';
 import { UiMessage } from '../../../core/models/api-result.model';
 import { RichiestaMatrimonioDto } from '../../../core/models/richiesta-matrimonio.model';
@@ -9,17 +21,25 @@ import { AnagraficaClientiService } from '../../../core/services/anagrafica-clie
 import { GestWeddApiError } from '../../../core/services/api-error.interceptor';
 import { RichiesteMatrimonioService } from '../../../core/services/richieste-matrimonio.service';
 import { TipologieService } from '../../../core/services/tipologie.service';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-richieste-matrimonio-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    MatTableModule, MatSortModule, MatPaginatorModule,
+    MatFormFieldModule, MatInputModule,
+    MatButtonModule, MatIconModule, MatCardModule,
+    MatProgressSpinnerModule, MatChipsModule, MatTooltipModule, MatDialogModule
+  ],
   templateUrl: './richieste-matrimonio-list.component.html'
 })
 export class RichiesteMatrimonioListComponent implements OnInit {
   private readonly richiesteService = inject(RichiesteMatrimonioService);
   private readonly clientiService = inject(AnagraficaClientiService);
   private readonly tipologieService = inject(TipologieService);
+  private readonly dialog = inject(MatDialog);
 
   readonly loading = signal(false);
   readonly deleting = signal(false);
@@ -30,7 +50,6 @@ export class RichiesteMatrimonioListComponent implements OnInit {
   readonly tipologieStato = signal<TipologiaStatoDto[]>([]);
   readonly searchTerm = signal('');
   readonly message = signal<UiMessage | null>(null);
-  readonly richiestaDaEliminare = signal<RichiestaMatrimonioDto | null>(null);
 
   readonly filteredRichieste = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -45,6 +64,21 @@ export class RichiesteMatrimonioListComponent implements OnInit {
         .includes(term)
     );
   });
+
+  readonly dataSource = new MatTableDataSource<RichiestaMatrimonioDto>([]);
+  readonly sort = viewChild(MatSort);
+  readonly paginator = viewChild(MatPaginator);
+  readonly displayedColumns = ['riMaCodice', 'cliente', 'classificazione', 'date', 'luogo', 'azioni'];
+
+  constructor() {
+    effect(() => {
+      const sort = this.sort();
+      const paginator = this.paginator();
+      this.dataSource.data = this.filteredRichieste();
+      if (sort) this.dataSource.sort = sort;
+      if (paginator) this.dataSource.paginator = paginator;
+    });
+  }
 
   ngOnInit(): void {
     if (history.state?.deleted) {
@@ -78,34 +112,31 @@ export class RichiesteMatrimonioListComponent implements OnInit {
   }
 
   askDelete(richiesta: RichiestaMatrimonioDto): void {
-    this.richiestaDaEliminare.set(richiesta);
-  }
-
-  cancelDelete(): void {
-    this.richiestaDaEliminare.set(null);
-  }
-
-  confirmDelete(): void {
-    const richiesta = this.richiestaDaEliminare();
-    if (!richiesta) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.richiesteService.delete(richiesta.riMaCodice)
-      .pipe(finalize(() => this.deleting.set(false)))
-      .subscribe({
-        next: () => {
-          this.richieste.update(items => items.filter(item => item.riMaCodice !== richiesta.riMaCodice));
-          this.richiestaDaEliminare.set(null);
-          this.message.set({
-            type: 'success',
-            title: 'Richiesta eliminata',
-            detail: `La richiesta matrimonio #${richiesta.riMaCodice} è stata eliminata correttamente.`
-          });
-        },
-        error: error => this.setErrorMessage(error)
-      });
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Elimina richiesta matrimonio',
+        message: `Confermi l'eliminazione della richiesta #${richiesta.riMaCodice} (${this.getClienteName(richiesta.riMaCliente)})?`,
+        confirmLabel: 'Elimina',
+        dangerous: true
+      } satisfies ConfirmDialogData
+    });
+    ref.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
+      this.deleting.set(true);
+      this.richiesteService.delete(richiesta.riMaCodice)
+        .pipe(finalize(() => this.deleting.set(false)))
+        .subscribe({
+          next: () => {
+            this.richieste.update(items => items.filter(item => item.riMaCodice !== richiesta.riMaCodice));
+            this.message.set({
+              type: 'success',
+              title: 'Richiesta eliminata',
+              detail: `La richiesta matrimonio #${richiesta.riMaCodice} è stata eliminata correttamente.`
+            });
+          },
+          error: error => this.setErrorMessage(error)
+        });
+    });
   }
 
   onSearch(value: string): void {

@@ -2,6 +2,14 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin, switchMap } from 'rxjs';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDividerModule } from '@angular/material/divider';
 import { UiMessage } from '../../../core/models/api-result.model';
 import { DettaglioFunnelCreateDto, DettaglioFunnelDto, DettaglioFunnelUpdateDto, FunnelDto } from '../../../core/models/funnel.model';
 import { DettaglioFunnelService } from '../../../core/services/dettaglio-funnel.service';
@@ -11,7 +19,11 @@ import { FunnelService } from '../../../core/services/funnel.service';
 @Component({
   selector: 'app-dettaglio-funnel-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule, RouterLink,
+    MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatDividerModule
+  ],
   templateUrl: './dettaglio-funnel-form.component.html'
 })
 export class DettaglioFunnelFormComponent implements OnInit {

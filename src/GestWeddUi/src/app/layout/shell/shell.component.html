@@ -1,154 +1,86 @@
-<nav class="navbar navbar-expand-lg sticky-top gw-navbar">
-  <div class="container-fluid px-3 px-lg-4">
-    <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" routerLink="/">
-      <span class="gw-brand-mark"><i class="bi bi-microsoft"></i></span>
-      <span>GestWedd</span>
-    </a>
+<mat-sidenav-container class="sidenav-container">
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Apri menu">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+  <mat-sidenav #drawer class="app-sidenav"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile()">
 
-    <div class="collapse navbar-collapse" id="mainNavbar">
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-2 align-items-lg-center">
-        <li class="nav-item">
-          <a class="nav-link rounded-pill px-3" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-            <i class="bi bi-house-door me-1"></i> Home
-          </a>
-        </li>
-
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle rounded-pill px-3" routerLink="/anagrafici" routerLinkActive="active" data-bs-toggle="dropdown" role="button" aria-expanded="false">
-            <i class="bi bi-person-vcard me-1"></i> Anagrafici
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 gw-wide-dropdown">
-            <li>
-              <a class="dropdown-item rounded-3 fw-semibold" routerLink="/anagrafici">
-                <i class="bi bi-grid-1x2 me-2 text-primary"></i> Menu anagrafici
-              </a>
-            </li>
-
-            <li><hr class="dropdown-divider"></li>
-            <li><h6 class="dropdown-header text-uppercase small">Anagrafiche</h6></li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/clienti">
-                <i class="bi bi-people me-2 text-primary"></i> Anagrafica clienti
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/personale">
-                <i class="bi bi-briefcase me-2 text-primary"></i> Anagrafica personale
-              </a>
-            </li>
-
-            <li><hr class="dropdown-divider"></li>
-            <li><h6 class="dropdown-header text-uppercase small">Tipologie</h6></li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/tipologie">
-                <i class="bi bi-tags me-2 text-primary"></i> Menu tipologie
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/tipologie/canale">
-                <i class="bi bi-diagram-3 me-2 text-primary"></i> Tipologia canale
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/tipologie/cliente">
-                <i class="bi bi-person-badge me-2 text-success"></i> Tipologia cliente
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/tipologie/personale">
-                <i class="bi bi-briefcase me-2 text-info"></i> Tipologia personale
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/tipologie/richiesta">
-                <i class="bi bi-card-checklist me-2 text-warning"></i> Tipologia richiesta
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/anagrafici/tipologie/stato">
-                <i class="bi bi-flag me-2 text-danger"></i> Tipologia stato
-              </a>
-            </li>
-          </ul>
-        </li>
-
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle rounded-pill px-3" routerLink="/richieste" routerLinkActive="active" data-bs-toggle="dropdown" role="button" aria-expanded="false">
-            <i class="bi bi-card-checklist me-1"></i> Richieste
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 gw-wide-dropdown">
-            <li>
-              <a class="dropdown-item rounded-3 fw-semibold" routerLink="/richieste">
-                <i class="bi bi-grid-1x2 me-2 text-primary"></i> Menu richieste
-              </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-            <li><h6 class="dropdown-header text-uppercase small">Operatività</h6></li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/richieste/matrimonio">
-                <i class="bi bi-heart-arrow me-2 text-primary"></i> Richieste matrimonio
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/richieste/matrimonio/nuovo">
-                <i class="bi bi-plus-circle me-2 text-success"></i> Nuova richiesta
-              </a>
-            </li>
-          </ul>
-        </li>
-
-
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle rounded-pill px-3" routerLink="/funnel" routerLinkActive="active" data-bs-toggle="dropdown" role="button" aria-expanded="false">
-            <i class="bi bi-funnel me-1"></i> Funnel
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 gw-wide-dropdown">
-            <li>
-              <a class="dropdown-item rounded-3 fw-semibold" routerLink="/funnel">
-                <i class="bi bi-grid-1x2 me-2 text-primary"></i> Menu funnel
-              </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-            <li><h6 class="dropdown-header text-uppercase small">Funnel</h6></li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/funnel/gestione">
-                <i class="bi bi-funnel me-2 text-primary"></i> Gestione funnel
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/funnel/gestione/nuovo">
-                <i class="bi bi-plus-circle me-2 text-success"></i> Nuovo funnel
-              </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-            <li><h6 class="dropdown-header text-uppercase small">Dettagli</h6></li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/funnel/dettagli">
-                <i class="bi bi-list-ol me-2 text-primary"></i> Dettaglio funnel
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item rounded-3" routerLink="/funnel/dettagli/nuovo">
-                <i class="bi bi-list-plus me-2 text-success"></i> Nuovo dettaglio
-              </a>
-            </li>
-          </ul>
-        </li>
-
-        <li class="nav-item">
-          <a class="btn btn-outline-secondary rounded-pill ms-lg-2" href="/swagger" target="_blank" rel="noopener">
-            <i class="bi bi-braces-asterisk me-1"></i> Swagger API
-          </a>
-        </li>
-      </ul>
+    <!-- Brand -->
+    <div class="nav-brand">
+      <span class="brand-icon">💍</span>
+      <div>
+        <div class="brand-name">GestWedd</div>
+        <div class="brand-sub">Gestione Matrimoni</div>
+      </div>
     </div>
-  </div>
-</nav>
 
-<main class="gw-page-shell">
-  <ng-content />
-</main>
+    <mat-divider></mat-divider>
+
+    <mat-nav-list dense>
+      <a mat-list-item routerLink="/" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}">
+        <mat-icon matListItemIcon>home</mat-icon>
+        <span matListItemTitle>Home</span>
+      </a>
+
+      <div class="nav-section-label">Anagrafici</div>
+
+      <a mat-list-item routerLink="/anagrafici/clienti" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>people</mat-icon>
+        <span matListItemTitle>Clienti</span>
+      </a>
+      <a mat-list-item routerLink="/anagrafici/personale" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>badge</mat-icon>
+        <span matListItemTitle>Personale</span>
+      </a>
+      <a mat-list-item routerLink="/anagrafici/tipologie" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>category</mat-icon>
+        <span matListItemTitle>Tipologie</span>
+      </a>
+
+      <mat-divider style="margin: 8px 0"></mat-divider>
+      <div class="nav-section-label">Richieste</div>
+
+      <a mat-list-item routerLink="/richieste/matrimonio" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>favorite</mat-icon>
+        <span matListItemTitle>Matrimonio</span>
+      </a>
+
+      <mat-divider style="margin: 8px 0"></mat-divider>
+      <div class="nav-section-label">Funnel</div>
+
+      <a mat-list-item routerLink="/funnel/gestione" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>filter_alt</mat-icon>
+        <span matListItemTitle>Gestione Funnel</span>
+      </a>
+      <a mat-list-item routerLink="/funnel/dettagli" routerLinkActive="nav-active">
+        <mat-icon matListItemIcon>list_alt</mat-icon>
+        <span matListItemTitle>Dettagli Funnel</span>
+      </a>
+
+      <mat-divider style="margin: 8px 0"></mat-divider>
+
+      <a mat-list-item href="/swagger/index.html" target="_blank"
+         matTooltip="Apri Swagger UI">
+        <mat-icon matListItemIcon>api</mat-icon>
+        <span matListItemTitle>Swagger API</span>
+      </a>
+    </mat-nav-list>
+
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="app-toolbar">
+      @if (isMobile()) {
+        <button mat-icon-button (click)="drawer.toggle()" aria-label="Menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="toolbar-spacer"></span>
+      <span style="font-size:15px; font-weight:500; color:#616161;">GestWedd</span>
+    </mat-toolbar>
+
+    <div class="page-content">
+      <ng-content />
+    </div>
+  </mat-sidenav-content>
+
+</mat-sidenav-container>
