@@ -1,0 +1,142 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { finalize, forkJoin } from 'rxjs';
+import { AnagraficaClienteDto } from '../../../core/models/anagrafica-cliente.model';
+import { UiMessage } from '../../../core/models/api-result.model';
+import { RichiestaMatrimonioDto } from '../../../core/models/richiesta-matrimonio.model';
+import { TIPOLOGIE_CONFIG, TipologiaCanaleDto, TipologiaRichiestaDto, TipologiaStatoDto } from '../../../core/models/tipologia.model';
+import { AnagraficaClientiService } from '../../../core/services/anagrafica-clienti.service';
+import { GestWeddApiError } from '../../../core/services/api-error.interceptor';
+import { RichiesteMatrimonioService } from '../../../core/services/richieste-matrimonio.service';
+import { TipologieService } from '../../../core/services/tipologie.service';
+
+@Component({
+  selector: 'app-richieste-matrimonio-list',
+  standalone: true,
+  imports: [RouterLink],
+  templateUrl: './richieste-matrimonio-list.component.html'
+})
+export class RichiesteMatrimonioListComponent implements OnInit {
+  private readonly richiesteService = inject(RichiesteMatrimonioService);
+  private readonly clientiService = inject(AnagraficaClientiService);
+  private readonly tipologieService = inject(TipologieService);
+
+  readonly loading = signal(false);
+  readonly deleting = signal(false);
+  readonly richieste = signal<RichiestaMatrimonioDto[]>([]);
+  readonly clienti = signal<AnagraficaClienteDto[]>([]);
+  readonly tipologieRichiesta = signal<TipologiaRichiestaDto[]>([]);
+  readonly tipologieCanale = signal<TipologiaCanaleDto[]>([]);
+  readonly tipologieStato = signal<TipologiaStatoDto[]>([]);
+  readonly searchTerm = signal('');
+  readonly message = signal<UiMessage | null>(null);
+  readonly richiestaDaEliminare = signal<RichiestaMatrimonioDto | null>(null);
+
+  readonly filteredRichieste = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    const items = this.richieste();
+    if (!term) {
+      return items;
+    }
+
+    return items.filter(item =>
+      `${item.riMaCodice} ${this.getClienteName(item.riMaCliente)} ${this.getTipoRichiestaName(item.riMaTipo)} ${this.getCanaleName(item.riMaCana)} ${this.getStatoName(item.riMaStatus)} ${item.riMaDtRi} ${item.riMaDtEv} ${item.riMaLuogo ?? ''} ${item.riMaIndirizzo ?? ''}`
+        .toLowerCase()
+        .includes(term)
+    );
+  });
+
+  ngOnInit(): void {
+    if (history.state?.deleted) {
+      this.message.set({ type: 'success', title: 'Richiesta eliminata', detail: 'La richiesta matrimonio è stata cancellata correttamente.' });
+    }
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.message.set(null);
+    this.loading.set(true);
+
+    forkJoin({
+      richieste: this.richiesteService.getAll(),
+      clienti: this.clientiService.getAll(),
+      tipologieRichiesta: this.tipologieService.getAll(TIPOLOGIE_CONFIG.richiesta),
+      tipologieCanale: this.tipologieService.getAll(TIPOLOGIE_CONFIG.canale),
+      tipologieStato: this.tipologieService.getAll(TIPOLOGIE_CONFIG.stato)
+    })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: result => {
+          this.richieste.set([...result.richieste].sort((a, b) => b.riMaDtEv.localeCompare(a.riMaDtEv) || b.riMaCodice - a.riMaCodice));
+          this.clienti.set(result.clienti);
+          this.tipologieRichiesta.set(result.tipologieRichiesta as TipologiaRichiestaDto[]);
+          this.tipologieCanale.set(result.tipologieCanale as TipologiaCanaleDto[]);
+          this.tipologieStato.set(result.tipologieStato as TipologiaStatoDto[]);
+        },
+        error: error => this.setErrorMessage(error)
+      });
+  }
+
+  askDelete(richiesta: RichiestaMatrimonioDto): void {
+    this.richiestaDaEliminare.set(richiesta);
+  }
+
+  cancelDelete(): void {
+    this.richiestaDaEliminare.set(null);
+  }
+
+  confirmDelete(): void {
+    const richiesta = this.richiestaDaEliminare();
+    if (!richiesta) {
+      return;
+    }
+
+    this.deleting.set(true);
+    this.richiesteService.delete(richiesta.riMaCodice)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.richieste.update(items => items.filter(item => item.riMaCodice !== richiesta.riMaCodice));
+          this.richiestaDaEliminare.set(null);
+          this.message.set({
+            type: 'success',
+            title: 'Richiesta eliminata',
+            detail: `La richiesta matrimonio #${richiesta.riMaCodice} è stata eliminata correttamente.`
+          });
+        },
+        error: error => this.setErrorMessage(error)
+      });
+  }
+
+  onSearch(value: string): void {
+    this.searchTerm.set(value);
+  }
+
+  getClienteName(id: number): string {
+    return this.clienti().find(item => item.cliCodice === id)?.cliNomeCompleto ?? `Cliente #${id}`;
+  }
+
+  getTipoRichiestaName(id: number): string {
+    return this.tipologieRichiesta().find(item => item.tricCodice === id)?.tricDescrizione ?? `Tipo #${id}`;
+  }
+
+  getCanaleName(id: number): string {
+    return this.tipologieCanale().find(item => item.canaCodice === id)?.canaDescrizione ?? `Canale #${id}`;
+  }
+
+  getStatoName(id: number): string {
+    return this.tipologieStato().find(item => item.statCodice === id)?.statDescrizione ?? `Stato #${id}`;
+  }
+
+  private setErrorMessage(error: unknown): void {
+    const detail = error instanceof GestWeddApiError
+      ? error.detail
+      : 'Errore non previsto durante la comunicazione con la Web API.';
+
+    this.message.set({
+      type: 'danger',
+      title: 'Operazione non completata',
+      detail
+    });
+  }
+}

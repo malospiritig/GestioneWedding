@@ -1,0 +1,231 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/anagrafici/clienti" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna all’elenco clienti
+    </a>
+    <h1 class="h2 fw-bold mb-1">{{ isEditMode ? 'Modifica cliente' : 'Nuovo cliente' }}</h1>
+    <p class="text-secondary mb-0">
+      {{ isEditMode ? 'Aggiorna una anagrafica cliente esistente.' : 'Inserisci una nuova anagrafica cliente.' }}
+    </p>
+  </div>
+  <span class="badge rounded-pill text-bg-light border px-3 py-2">
+    <i class="bi bi-database me-1 text-primary"></i>
+    {{ isEditMode ? 'PUT /api/AnagraficaClienti/{id}' : 'POST /api/AnagraficaClienti' }}
+  </span>
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+
+@if (isEditMode) {
+  <div class="alert alert-primary rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi bi-pencil-square fs-5"></i>
+    <div>
+      <div class="fw-semibold">Modalità modifica attiva</div>
+      <div>I campi della maschera sono modificabili. Dopo le variazioni premi <strong>Salva</strong> per aggiornare l’anagrafica cliente.</div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card gw-card p-5 text-center">
+    <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
+    <div class="fw-semibold">Caricamento anagrafica cliente...</div>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card gw-card mb-4">
+          <div class="card-header gw-card-header p-4">
+            <div class="gw-section-title">
+              <span class="icon-bubble"><i class="bi bi-person-lines-fill fs-5"></i></span>
+              <div>
+                <h2 class="h5 mb-1">Dati principali</h2>
+                <p class="text-secondary mb-0 small">Informazioni obbligatorie e classificazione cliente.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <div class="form-floating">
+                  <select class="form-select" id="cliTipo" formControlName="cliTipo" [class.is-invalid]="isInvalid('cliTipo')">
+                    <option [ngValue]="0">Seleziona tipologia</option>
+                    @for (tipo of tipologieCliente(); track tipo.tcliCodice) {
+                      <option [ngValue]="tipo.tcliCodice">{{ tipo.tcliDescrizione }}</option>
+                    }
+                  </select>
+                  <label for="cliTipo">Tipologia cliente *</label>
+                  <div class="invalid-feedback">La tipologia cliente è obbligatoria.</div>
+                </div>
+              </div>
+
+              <div class="col-md-7">
+                <div class="form-floating">
+                  <input class="form-control" id="cliNomeCompleto" type="text" placeholder="Nome completo" formControlName="cliNomeCompleto" maxlength="200" [class.is-invalid]="isInvalid('cliNomeCompleto')">
+                  <label for="cliNomeCompleto">Nome completo *</label>
+                  <div class="invalid-feedback">Inserisci il nome completo, massimo 200 caratteri.</div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input class="form-control text-uppercase" id="cliCf" type="text" placeholder="Codice fiscale" formControlName="cliCf" maxlength="16" (blur)="uppercase('cliCf')" [class.is-invalid]="isInvalid('cliCf')">
+                  <label for="cliCf">Codice fiscale</label>
+                  <div class="invalid-feedback">Il codice fiscale deve contenere 16 caratteri alfanumerici.</div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input class="form-control" id="cliPiva" type="text" placeholder="Partita IVA" formControlName="cliPiva" maxlength="11" [class.is-invalid]="isInvalid('cliPiva')">
+                  <label for="cliPiva">Partita IVA</label>
+                  <div class="invalid-feedback">La partita IVA deve contenere 11 cifre.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gw-card mb-4">
+          <div class="card-header gw-card-header p-4">
+            <div class="gw-section-title">
+              <span class="icon-bubble"><i class="bi bi-geo-alt fs-5"></i></span>
+              <div>
+                <h2 class="h5 mb-1">Indirizzo e nascita</h2>
+                <p class="text-secondary mb-0 small">Dati opzionali usati per la gestione amministrativa.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="form-floating">
+                  <input class="form-control" id="cliIndirizzo" type="text" placeholder="Indirizzo" formControlName="cliIndirizzo" maxlength="250" [class.is-invalid]="isInvalid('cliIndirizzo')">
+                  <label for="cliIndirizzo">Indirizzo</label>
+                  <div class="invalid-feedback">Massimo 250 caratteri.</div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-floating">
+                  <input class="form-control text-uppercase" id="cliProvincia" type="text" placeholder="Provincia" formControlName="cliProvincia" maxlength="2" (blur)="uppercase('cliProvincia')" [class.is-invalid]="isInvalid('cliProvincia')">
+                  <label for="cliProvincia">Provincia</label>
+                  <div class="invalid-feedback">Usa la sigla provincia, massimo 2 lettere.</div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-floating">
+                  <input class="form-control" id="cliCap" type="text" placeholder="CAP" formControlName="cliCap" maxlength="10" [class.is-invalid]="isInvalid('cliCap')">
+                  <label for="cliCap">CAP</label>
+                  <div class="invalid-feedback">Massimo 10 caratteri.</div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-floating">
+                  <input class="form-control" id="cliDtNasc" type="date" placeholder="Data nascita" formControlName="cliDtNasc">
+                  <label for="cliDtNasc">Data nascita</label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-floating">
+                  <input class="form-control" id="cliLuogoNasc" type="text" placeholder="Luogo nascita" formControlName="cliLuogoNasc" maxlength="100" [class.is-invalid]="isInvalid('cliLuogoNasc')">
+                  <label for="cliLuogoNasc">Luogo nascita</label>
+                  <div class="invalid-feedback">Massimo 100 caratteri.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gw-card">
+          <div class="card-header gw-card-header p-4">
+            <div class="gw-section-title">
+              <span class="icon-bubble"><i class="bi bi-chat-dots fs-5"></i></span>
+              <div>
+                <h2 class="h5 mb-1">Contatti</h2>
+                <p class="text-secondary mb-0 small">Telefono, recapito principale ed email.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <div class="form-floating">
+                  <input class="form-control" id="cliContatto" type="text" placeholder="Contatto" formControlName="cliContatto" maxlength="50" [class.is-invalid]="isInvalid('cliContatto')">
+                  <label for="cliContatto">Contatto</label>
+                  <div class="invalid-feedback">Massimo 50 caratteri.</div>
+                </div>
+              </div>
+              <div class="col-md-7">
+                <div class="form-floating">
+                  <input class="form-control" id="cliEmail" type="email" placeholder="Email" formControlName="cliEmail" maxlength="320" [class.is-invalid]="isInvalid('cliEmail')">
+                  <label for="cliEmail">Email</label>
+                  <div class="invalid-feedback">Inserisci una email valida, massimo 320 caratteri.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card gw-card sticky-lg-top gw-sticky-card">
+          <div class="card-body p-4">
+            <div class="gw-section-title mb-3">
+              <span class="icon-bubble"><i class="bi bi-check2-circle fs-5"></i></span>
+              <div>
+                <h2 class="h5 mb-1">Azioni</h2>
+                <p class="text-secondary mb-0 small">Salvataggio tramite Web API.</p>
+              </div>
+            </div>
+
+            <div class="list-group list-group-flush mb-4">
+              <div class="list-group-item px-0 d-flex justify-content-between">
+                <span class="text-secondary">Modalità</span>
+                <span class="fw-semibold">{{ isEditMode ? 'Modifica' : 'Inserimento' }}</span>
+              </div>
+              <div class="list-group-item px-0 d-flex justify-content-between">
+                <span class="text-secondary">Tipologie</span>
+                <span class="fw-semibold">{{ tipologieCliente().length }}</span>
+              </div>
+              @if (isEditMode) {
+                <div class="list-group-item px-0 d-flex justify-content-between">
+                  <span class="text-secondary">Codice</span>
+                  <span class="fw-semibold">{{ clienteId }}</span>
+                </div>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-gw-primary w-100 rounded-pill py-2 mb-2" [disabled]="saving() || loading()">
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="bi bi-save me-1"></i>
+              }
+              {{ isEditMode ? 'Salva' : 'Crea cliente' }}
+            </button>
+            <button type="button" class="btn btn-light w-100 rounded-pill py-2 mb-2" (click)="resetForm()" [disabled]="saving()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Ripristina
+            </button>
+            <a routerLink="/anagrafici/clienti" class="btn btn-outline-secondary w-100 rounded-pill py-2">
+              Annulla
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+}

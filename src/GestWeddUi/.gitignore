@@ -1,0 +1,18 @@
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Visual Studio / MSBuild
+.vs/
+bin/
+obj/
+obj\\Debug/
+obj\\Release/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.user
+*.suo

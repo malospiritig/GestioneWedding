@@ -1,0 +1,92 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna alla home
+    </a>
+    <h1 class="h2 fw-bold mb-1">Menu anagrafici</h1>
+    <p class="text-secondary mb-0">Scegli il modulo anagrafico o la tabella di tipologia da consultare o aggiornare.</p>
+  </div>
+  <span class="badge rounded-pill text-bg-light border px-3 py-2">
+    <i class="bi bi-diagram-3 me-1 text-primary"></i> Area gestionale
+  </span>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card gw-card h-100 overflow-hidden">
+      <div class="card-header gw-card-header p-4">
+        <div class="gw-section-title">
+          <span class="icon-bubble"><i class="bi bi-people fs-5"></i></span>
+          <div>
+            <h2 class="h4 mb-1">Anagrafica clienti</h2>
+            <p class="text-secondary mb-0 small">Gestione completa dei clienti registrati.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <p class="text-secondary mb-4">
+          Accedi alla gestione dei clienti per consultare, creare, aggiornare o rimuovere le anagrafiche cliente.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/anagrafici/clienti" class="btn btn-gw-primary rounded-pill px-4">
+            Gestisci clienti
+          </a>
+          <a routerLink="/anagrafici/clienti/nuovo" class="btn btn-outline-primary rounded-pill px-4">
+            Nuovo cliente
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card gw-card h-100 overflow-hidden">
+      <div class="card-header gw-card-header p-4">
+        <div class="gw-section-title">
+          <span class="icon-bubble"><i class="bi bi-briefcase fs-5"></i></span>
+          <div>
+            <h2 class="h4 mb-1">Anagrafica personale</h2>
+            <p class="text-secondary mb-0 small">Gestione completa dello staff e dei collaboratori.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <p class="text-secondary mb-4">
+          Accedi alla gestione del personale per consultare, creare, aggiornare o rimuovere le anagrafiche dello staff.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/anagrafici/personale" class="btn btn-gw-primary rounded-pill px-4">
+            Gestisci personale
+          </a>
+          <a routerLink="/anagrafici/personale/nuovo" class="btn btn-outline-primary rounded-pill px-4">
+            Nuovo personale
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card gw-card h-100 overflow-hidden">
+      <div class="card-header gw-card-header p-4">
+        <div class="gw-section-title">
+          <span class="icon-bubble"><i class="bi bi-tags fs-5"></i></span>
+          <div>
+            <h2 class="h4 mb-1">Tipologie</h2>
+            <p class="text-secondary mb-0 small">Gestione delle tabelle di classificazione del sistema.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <p class="text-secondary mb-4">
+          Accedi alle tipologie per configurare canali, clienti, personale, richieste e stati operativi.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/anagrafici/tipologie" class="btn btn-gw-primary rounded-pill px-4">
+            Gestisci tipologie
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

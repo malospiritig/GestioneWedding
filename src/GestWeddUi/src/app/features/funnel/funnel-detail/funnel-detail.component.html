@@ -1,0 +1,150 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/funnel/gestione" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna all’elenco funnel
+    </a>
+    <h1 class="h2 fw-bold mb-1">Dettaglio funnel</h1>
+    <p class="text-secondary mb-0">Visualizzazione della testata funnel e degli step collegati.</p>
+  </div>
+  @if (funnel(); as item) {
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary rounded-pill px-4" [routerLink]="['/funnel/gestione', item.funnCodice, 'modifica']">
+        <i class="bi bi-pencil-square me-1"></i> Modifica
+      </a>
+      <a class="btn btn-outline-success rounded-pill px-4" routerLink="/funnel/dettagli/nuovo" [queryParams]="{ funnel: item.funnCodice }">
+        <i class="bi bi-list-plus me-1"></i> Nuovo dettaglio
+      </a>
+      <button type="button" class="btn btn-outline-danger rounded-pill px-4" (click)="deleteFunnel()" [disabled]="deleting()">
+        <i class="bi bi-trash3 me-1"></i> Cancella
+      </button>
+    </div>
+  }
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card gw-card p-5 text-center">
+    <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
+    <div class="fw-semibold">Caricamento funnel...</div>
+  </div>
+} @else if (funnel(); as item) {
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card gw-card h-100">
+        <div class="card-header gw-card-header p-4">
+          <div class="gw-section-title">
+            <span class="icon-bubble"><i class="bi bi-funnel fs-5"></i></span>
+            <div>
+              <h2 class="h5 mb-1">Testata funnel</h2>
+              <p class="text-secondary mb-0 small">Dati principali.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <dl class="row mb-0 gy-3">
+            <dt class="col-sm-5 text-secondary">Codice</dt>
+            <dd class="col-sm-7 fw-semibold">#{{ item.funnCodice }}</dd>
+            <dt class="col-sm-5 text-secondary">Richiesta</dt>
+            <dd class="col-sm-7 fw-semibold">#{{ item.funnRiMaCodice }}</dd>
+            <dt class="col-sm-5 text-secondary">Tipo funnel</dt>
+            <dd class="col-sm-7 fw-semibold">{{ item.funnTipoFunnel }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card gw-card h-100">
+        <div class="card-header gw-card-header p-4">
+          <div class="gw-section-title">
+            <span class="icon-bubble"><i class="bi bi-card-checklist fs-5"></i></span>
+            <div>
+              <h2 class="h5 mb-1">Richiesta collegata</h2>
+              <p class="text-secondary mb-0 small">Informazioni della richiesta matrimonio associata.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          @if (richiesta(); as richiestaItem) {
+            <dl class="row mb-0 gy-3">
+              <dt class="col-sm-4 text-secondary">Codice</dt>
+              <dd class="col-sm-8 fw-semibold">#{{ richiestaItem.riMaCodice }}</dd>
+              <dt class="col-sm-4 text-secondary">Data evento</dt>
+              <dd class="col-sm-8">{{ richiestaItem.riMaDtEv }}</dd>
+              <dt class="col-sm-4 text-secondary">Luogo</dt>
+              <dd class="col-sm-8">{{ richiestaItem.riMaLuogo || '-' }}</dd>
+              <dt class="col-sm-4 text-secondary">Indirizzo</dt>
+              <dd class="col-sm-8">{{ richiestaItem.riMaIndirizzo || '-' }}</dd>
+            </dl>
+          } @else {
+            <div class="text-secondary">Richiesta collegata non caricata.</div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gw-card overflow-hidden mt-4">
+    <div class="card-header gw-card-header p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="gw-section-title">
+        <span class="icon-bubble"><i class="bi bi-list-ol fs-5"></i></span>
+        <div>
+          <h2 class="h5 mb-1">Dettagli funnel</h2>
+          <p class="text-secondary mb-0 small">Step associati al funnel corrente.</p>
+        </div>
+      </div>
+      <a class="btn btn-gw-primary rounded-pill px-4" routerLink="/funnel/dettagli/nuovo" [queryParams]="{ funnel: item.funnCodice }">
+        Nuovo dettaglio <i class="bi bi-plus-lg ms-1"></i>
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 gw-data-table">
+        <thead>
+          <tr>
+            <th>Progressivo</th>
+            <th>Data dettaglio</th>
+            <th>Step</th>
+            <th class="text-end">Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (dettagliFunnel().length === 0) {
+            <tr>
+              <td colspan="4" class="text-center py-5 text-secondary">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                Nessun dettaglio associato.
+              </td>
+            </tr>
+          } @else {
+            @for (dettaglio of dettagliFunnel(); track dettaglio.dtFuCodice + '-' + dettaglio.dtFuDetta) {
+              <tr>
+                <td><span class="badge text-bg-light border">{{ dettaglio.dtFuDetta }}</span></td>
+                <td>{{ dettaglio.dtFuDataDett }}</td>
+                <td>{{ dettaglio.dtFuStep }}</td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm" role="group" aria-label="Azioni dettaglio funnel">
+                    <a class="btn btn-outline-primary" [routerLink]="['/funnel/dettagli', dettaglio.dtFuCodice, dettaglio.dtFuDetta]" title="Visualizza">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <a class="btn btn-outline-secondary" [routerLink]="['/funnel/dettagli', dettaglio.dtFuCodice, dettaglio.dtFuDetta, 'modifica']" title="Modifica">
+                      <i class="bi bi-pencil-square"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

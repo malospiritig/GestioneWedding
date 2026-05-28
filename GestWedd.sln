@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.5.11723.231
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GestWeddApi", "src\GestWeddApi\GestWeddApi.csproj", "{FA5C6D9F-4A11-4942-9F12-23B20CFC76E5}"
+EndProject
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "GestWeddUi", "src\GestWeddUi\GestWeddUi.esproj", "{FACBF180-45AE-A223-F524-9E389823DC08}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FA5C6D9F-4A11-4942-9F12-23B20CFC76E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA5C6D9F-4A11-4942-9F12-23B20CFC76E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA5C6D9F-4A11-4942-9F12-23B20CFC76E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA5C6D9F-4A11-4942-9F12-23B20CFC76E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FACBF180-45AE-A223-F524-9E389823DC08}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FACBF180-45AE-A223-F524-9E389823DC08}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FACBF180-45AE-A223-F524-9E389823DC08}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{FACBF180-45AE-A223-F524-9E389823DC08}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FACBF180-45AE-A223-F524-9E389823DC08}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FACBF180-45AE-A223-F524-9E389823DC08}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {68B2B36F-1BFD-4CF4-8AC8-A5D767795639}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,22 @@
+@host = https://localhost:7099
+
+### Swagger json
+GET {{host}}/swagger/v1/swagger.json
+
+### Tipologie cliente
+GET {{host}}/api/TipologiaCliente
+
+### Cliente per id
+GET {{host}}/api/AnagraficaClienti/1
+
+### Richieste matrimonio
+GET {{host}}/api/RichiesteMatrimonio
+
+### Dettaglio funnel con chiave composta
+GET {{host}}/api/DettaglioFunnel/1/1
+
+### Query LINQ richieste matrimonio
+GET {{host}}/api/queries/richieste-matrimonio
+
+### Query LINQ dettagli funnel
+GET {{host}}/api/queries/funnel/1/dettagli

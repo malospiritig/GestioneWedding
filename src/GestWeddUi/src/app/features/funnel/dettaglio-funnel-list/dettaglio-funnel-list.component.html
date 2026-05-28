@@ -1,0 +1,136 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/funnel" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna al menu funnel
+    </a>
+    <h1 class="h2 fw-bold mb-1">Dettaglio funnel</h1>
+    <p class="text-secondary mb-0">Elenco degli step operativi associati ai funnel.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="loadData()" [disabled]="loading()">
+      <i class="bi bi-arrow-clockwise me-1"></i> Aggiorna
+    </button>
+    <a routerLink="/funnel/dettagli/nuovo" class="btn btn-gw-primary rounded-pill px-4">
+      <i class="bi bi-plus-circle me-1"></i> Nuovo dettaglio
+    </a>
+  </div>
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+<div class="card gw-card mb-4">
+  <div class="card-body p-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-7">
+        <div class="input-group input-group-lg">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input class="form-control" type="search" placeholder="Cerca per funnel, progressivo, data o step" [value]="searchTerm()" (input)="onSearch($any($event.target).value)">
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+          <span class="badge rounded-pill text-bg-light border px-3 py-2">Totale: {{ dettagli().length }}</span>
+          <span class="badge rounded-pill text-bg-light border px-3 py-2">Filtrati: {{ filteredDettagli().length }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card gw-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 gw-data-table">
+      <thead>
+        <tr>
+          <th>Funnel</th>
+          <th>Progressivo</th>
+          <th>Data dettaglio</th>
+          <th>Step</th>
+          <th class="text-end">Azioni</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="5" class="text-center py-5">
+              <div class="spinner-border text-primary me-2" role="status"></div>
+              Caricamento dettagli funnel in corso...
+            </td>
+          </tr>
+        } @else if (filteredDettagli().length === 0) {
+          <tr>
+            <td colspan="5" class="text-center py-5 text-secondary">
+              <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+              Nessun dettaglio funnel trovato.
+            </td>
+          </tr>
+        } @else {
+          @for (dettaglio of filteredDettagli(); track dettaglio.dtFuCodice + '-' + dettaglio.dtFuDetta) {
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ getFunnelLabel(dettaglio.dtFuCodice) }}</div>
+                <div class="small text-secondary">Funnel ID {{ dettaglio.dtFuCodice }}</div>
+              </td>
+              <td><span class="badge text-bg-light border">{{ dettaglio.dtFuDetta }}</span></td>
+              <td>{{ dettaglio.dtFuDataDett }}</td>
+              <td><span class="badge rounded-pill text-bg-primary-subtle text-primary-emphasis border px-3 py-2">{{ dettaglio.dtFuStep }}</span></td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Azioni dettaglio funnel">
+                  <a class="btn btn-outline-primary" [routerLink]="['/funnel/dettagli', dettaglio.dtFuCodice, dettaglio.dtFuDetta]" title="Visualizza">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a class="btn btn-outline-secondary" [routerLink]="['/funnel/dettagli', dettaglio.dtFuCodice, dettaglio.dtFuDetta, 'modifica']" title="Modifica">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <button type="button" class="btn btn-outline-danger" (click)="askDelete(dettaglio)" title="Cancella">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (dettaglioDaEliminare(); as dettaglio) {
+  <div class="gw-modal-backdrop"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title h5">
+            <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Conferma cancellazione
+          </h2>
+          <button type="button" class="btn-close" aria-label="Chiudi" (click)="cancelDelete()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-1">Vuoi cancellare definitivamente il dettaglio funnel?</p>
+          <div class="p-3 rounded-4 bg-light border mt-3">
+            <div class="fw-semibold">{{ getFunnelLabel(dettaglio.dtFuCodice) }}</div>
+            <div class="small text-secondary">Progressivo {{ dettaglio.dtFuDetta }} · Step {{ dettaglio.dtFuStep }} · {{ dettaglio.dtFuDataDett }}</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-4" (click)="cancelDelete()" [disabled]="deleting()">Annulla</button>
+          <button type="button" class="btn btn-danger rounded-pill px-4" (click)="confirmDelete()" [disabled]="deleting()">
+            @if (deleting()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Cancella
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

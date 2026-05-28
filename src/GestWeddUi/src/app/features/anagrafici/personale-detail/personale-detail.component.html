@@ -1,0 +1,97 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/anagrafici/personale" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna all’elenco personale
+    </a>
+    <h1 class="h2 fw-bold mb-1">Dettaglio personale</h1>
+    <p class="text-secondary mb-0">Visualizzazione completa di un elemento dell’anagrafica personale.</p>
+  </div>
+  @if (persona(); as p) {
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary rounded-pill px-4" [routerLink]="['/anagrafici/personale', p.persCodice, 'modifica']">
+        <i class="bi bi-pencil-square me-1"></i> Modifica
+      </a>
+      <button class="btn btn-outline-danger rounded-pill px-4" type="button" (click)="showDeleteConfirm.set(true)">
+        <i class="bi bi-trash3 me-1"></i> Cancella
+      </button>
+    </div>
+  }
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card gw-card p-5 text-center">
+    <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
+    <div class="fw-semibold">Caricamento dettaglio personale...</div>
+  </div>
+} @else if (persona(); as p) {
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card gw-card h-100">
+        <div class="card-body p-4 text-center">
+          <div class="gw-avatar mx-auto mb-3">
+            <i class="bi bi-person-workspace"></i>
+          </div>
+          <h2 class="h4 fw-bold mb-1">{{ p.persNomeCompleto }}</h2>
+          <div class="text-secondary mb-3">Codice personale #{{ p.persCodice }}</div>
+          <span class="badge rounded-pill text-bg-primary-subtle text-primary-emphasis border px-3 py-2">
+            Tipo personale {{ p.persTipo }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card gw-card">
+        <div class="card-header gw-card-header p-4">
+          <h2 class="h5 mb-0"><i class="bi bi-card-checklist me-2 text-primary"></i>Dati anagrafici</h2>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3">
+            <div class="col-md-4"><div class="gw-detail-item"><span>Codice</span><strong>{{ p.persCodice }}</strong></div></div>
+            <div class="col-md-4"><div class="gw-detail-item"><span>Tipologia</span><strong>{{ p.persTipo }}</strong></div></div>
+            <div class="col-md-4"><div class="gw-detail-item"><span>Nome completo</span><strong>{{ p.persNomeCompleto }}</strong></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="card gw-card p-5 text-center text-secondary">
+    <i class="bi bi-exclamation-circle fs-1 mb-3"></i>
+    Anagrafica personale non trovata.
+  </div>
+}
+
+@if (showDeleteConfirm() && persona(); as p) {
+  <div class="gw-modal-backdrop"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title h5"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Conferma cancellazione</h2>
+          <button type="button" class="btn-close" aria-label="Chiudi" (click)="showDeleteConfirm.set(false)"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Vuoi cancellare definitivamente <strong>{{ p.persNomeCompleto }}</strong>?</p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-4" (click)="showDeleteConfirm.set(false)" [disabled]="deleting()">Annulla</button>
+          <button type="button" class="btn btn-danger rounded-pill px-4" (click)="confirmDelete()" [disabled]="deleting()">
+            @if (deleting()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            Cancella
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

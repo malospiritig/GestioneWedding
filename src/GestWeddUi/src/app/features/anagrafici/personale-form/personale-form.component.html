@@ -1,0 +1,131 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/anagrafici/personale" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna all’elenco personale
+    </a>
+    <h1 class="h2 fw-bold mb-1">{{ isEditMode ? 'Modifica personale' : 'Nuovo personale' }}</h1>
+    <p class="text-secondary mb-0">
+      {{ isEditMode ? 'Aggiorna una anagrafica personale esistente.' : 'Inserisci una nuova anagrafica personale.' }}
+    </p>
+  </div>
+  <span class="badge rounded-pill text-bg-light border px-3 py-2">
+    <i class="bi bi-database me-1 text-primary"></i>
+    {{ isEditMode ? 'PUT /api/AnagraficaPersonale/{id}' : 'POST /api/AnagraficaPersonale' }}
+  </span>
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+
+@if (isEditMode) {
+  <div class="alert alert-primary rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi bi-pencil-square fs-5"></i>
+    <div>
+      <div class="fw-semibold">Modalità modifica attiva</div>
+      <div>I campi della maschera sono modificabili. Dopo le variazioni premi <strong>Salva</strong> per aggiornare l’anagrafica personale.</div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card gw-card p-5 text-center">
+    <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
+    <div class="fw-semibold">Caricamento anagrafica personale...</div>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card gw-card">
+          <div class="card-header gw-card-header p-4">
+            <div class="gw-section-title">
+              <span class="icon-bubble"><i class="bi bi-person-workspace fs-5"></i></span>
+              <div>
+                <h2 class="h5 mb-1">Dati personale</h2>
+                <p class="text-secondary mb-0 small">Informazioni principali dello staff.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <div class="form-floating">
+                  <select class="form-select" id="persTipo" formControlName="persTipo" [class.is-invalid]="isInvalid('persTipo')">
+                    <option [ngValue]="0">Seleziona tipologia</option>
+                    @for (tipo of tipologiePersonale(); track tipo.tpersCodice) {
+                      <option [ngValue]="tipo.tpersCodice">{{ tipo.tpersDescrizione }}</option>
+                    }
+                  </select>
+                  <label for="persTipo">Tipologia personale *</label>
+                  <div class="invalid-feedback">La tipologia personale è obbligatoria.</div>
+                </div>
+              </div>
+
+              <div class="col-md-7">
+                <div class="form-floating">
+                  <input class="form-control" id="persNomeCompleto" type="text" placeholder="Nome completo" formControlName="persNomeCompleto" maxlength="200" [class.is-invalid]="isInvalid('persNomeCompleto')">
+                  <label for="persNomeCompleto">Nome completo *</label>
+                  <div class="invalid-feedback">Inserisci il nome completo, massimo 200 caratteri.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card gw-card sticky-lg-top gw-sticky-card">
+          <div class="card-body p-4">
+            <div class="gw-section-title mb-3">
+              <span class="icon-bubble"><i class="bi bi-check2-circle fs-5"></i></span>
+              <div>
+                <h2 class="h5 mb-1">Azioni</h2>
+                <p class="text-secondary mb-0 small">Salvataggio tramite Web API.</p>
+              </div>
+            </div>
+
+            <div class="list-group list-group-flush mb-4">
+              <div class="list-group-item px-0 d-flex justify-content-between">
+                <span class="text-secondary">Modalità</span>
+                <span class="fw-semibold">{{ isEditMode ? 'Modifica' : 'Inserimento' }}</span>
+              </div>
+              <div class="list-group-item px-0 d-flex justify-content-between">
+                <span class="text-secondary">Tipologie</span>
+                <span class="fw-semibold">{{ tipologiePersonale().length }}</span>
+              </div>
+              @if (isEditMode) {
+                <div class="list-group-item px-0 d-flex justify-content-between">
+                  <span class="text-secondary">Codice</span>
+                  <span class="fw-semibold">{{ personaId }}</span>
+                </div>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-gw-primary w-100 rounded-pill py-2 mb-2" [disabled]="saving() || loading()">
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="bi bi-save me-1"></i>
+              }
+              {{ isEditMode ? 'Salva' : 'Crea personale' }}
+            </button>
+            <button type="button" class="btn btn-light w-100 rounded-pill py-2 mb-2" (click)="resetForm()" [disabled]="saving()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Ripristina
+            </button>
+            <a routerLink="/anagrafici/personale" class="btn btn-outline-secondary w-100 rounded-pill py-2">
+              Annulla
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+}

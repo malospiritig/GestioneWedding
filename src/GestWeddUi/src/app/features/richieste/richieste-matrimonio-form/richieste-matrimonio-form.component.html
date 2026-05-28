@@ -1,0 +1,167 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a routerLink="/richieste/matrimonio" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna all’elenco richieste
+    </a>
+    <h1 class="h2 fw-bold mb-1">{{ isEditMode ? 'Modifica richiesta matrimonio' : 'Nuova richiesta matrimonio' }}</h1>
+    <p class="text-secondary mb-0">Compila le informazioni della richiesta e collega cliente, canale, tipologia e stato.</p>
+  </div>
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+
+@if (isEditMode) {
+  <div class="alert alert-primary rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi bi-pencil-square fs-5"></i>
+    <div>
+      <div class="fw-semibold">Modalità modifica attiva</div>
+      <div>I campi della maschera sono modificabili. Dopo le variazioni premi <strong>Salva</strong> per aggiornare la richiesta matrimonio.</div>
+    </div>
+  </div>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card gw-card mb-4">
+        <div class="card-header gw-card-header p-4">
+          <div class="gw-section-title">
+            <span class="icon-bubble"><i class="bi bi-card-checklist fs-5"></i></span>
+            <div>
+              <h2 class="h5 mb-1">Dati richiesta</h2>
+              <p class="text-secondary mb-0 small">Campi principali della richiesta matrimonio.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          @if (loading() || loadingLookups()) {
+            <div class="alert alert-light border rounded-4 d-flex align-items-center gap-2">
+              <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+              Caricamento dati in corso...
+            </div>
+          }
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select class="form-select" id="riMaCliente" formControlName="riMaCliente" [class.is-invalid]="isInvalid('riMaCliente')">
+                  <option [ngValue]="0">Seleziona cliente</option>
+                  @for (cliente of clienti(); track cliente.cliCodice) {
+                    <option [ngValue]="cliente.cliCodice">{{ cliente.cliNomeCompleto }}</option>
+                  }
+                </select>
+                <label for="riMaCliente">Cliente *</label>
+                <div class="invalid-feedback">Seleziona un cliente.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select class="form-select" id="riMaTipo" formControlName="riMaTipo" [class.is-invalid]="isInvalid('riMaTipo')">
+                  <option [ngValue]="0">Seleziona tipologia</option>
+                  @for (tipo of tipologieRichiesta(); track tipo.tricCodice) {
+                    <option [ngValue]="tipo.tricCodice">{{ tipo.tricDescrizione }}</option>
+                  }
+                </select>
+                <label for="riMaTipo">Tipologia richiesta *</label>
+                <div class="invalid-feedback">Seleziona una tipologia richiesta.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select class="form-select" id="riMaCana" formControlName="riMaCana" [class.is-invalid]="isInvalid('riMaCana')">
+                  <option [ngValue]="0">Seleziona canale</option>
+                  @for (canale of tipologieCanale(); track canale.canaCodice) {
+                    <option [ngValue]="canale.canaCodice">{{ canale.canaDescrizione }}</option>
+                  }
+                </select>
+                <label for="riMaCana">Canale *</label>
+                <div class="invalid-feedback">Seleziona un canale.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select class="form-select" id="riMaStatus" formControlName="riMaStatus" [class.is-invalid]="isInvalid('riMaStatus')">
+                  <option [ngValue]="0">Seleziona stato</option>
+                  @for (stato of tipologieStato(); track stato.statCodice) {
+                    <option [ngValue]="stato.statCodice">{{ stato.statDescrizione }}</option>
+                  }
+                </select>
+                <label for="riMaStatus">Stato *</label>
+                <div class="invalid-feedback">Seleziona uno stato.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="date" class="form-control" id="riMaDtRi" formControlName="riMaDtRi" [class.is-invalid]="isInvalid('riMaDtRi')">
+                <label for="riMaDtRi">Data richiesta *</label>
+                <div class="invalid-feedback">La data richiesta è obbligatoria.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="date" class="form-control" id="riMaDtEv" formControlName="riMaDtEv" [class.is-invalid]="isInvalid('riMaDtEv')">
+                <label for="riMaDtEv">Data evento *</label>
+                <div class="invalid-feedback">La data evento è obbligatoria.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="riMaLuogo" formControlName="riMaLuogo" maxlength="150" placeholder="Luogo evento" [class.is-invalid]="isInvalid('riMaLuogo')">
+                <label for="riMaLuogo">Luogo evento</label>
+                <div class="invalid-feedback">Massimo 150 caratteri.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="riMaIndirizzo" formControlName="riMaIndirizzo" maxlength="250" placeholder="Indirizzo evento" [class.is-invalid]="isInvalid('riMaIndirizzo')">
+                <label for="riMaIndirizzo">Indirizzo evento</label>
+                <div class="invalid-feedback">Massimo 250 caratteri.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card gw-card position-sticky gw-sticky-card">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">Azioni</h2>
+          <p class="text-secondary small">
+            Il salvataggio usa {{ isEditMode ? 'PUT /api/RichiesteMatrimonio/{id}' : 'POST /api/RichiesteMatrimonio' }}.
+          </p>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gw-primary rounded-pill px-4" [disabled]="saving() || loading()">
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              }
+              {{ isEditMode ? 'Salva' : 'Crea richiesta' }}
+            </button>
+            <button type="button" class="btn btn-light rounded-pill px-4" (click)="resetForm()" [disabled]="saving()">
+              Ripristina
+            </button>
+            <a class="btn btn-outline-secondary rounded-pill px-4" routerLink="/richieste/matrimonio">
+              Annulla
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

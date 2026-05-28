@@ -1,0 +1,121 @@
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div>
+    <a [routerLink]="config().listRoute" class="btn btn-link text-decoration-none px-0 mb-2">
+      <i class="bi bi-arrow-left me-1"></i> Torna all'elenco
+    </a>
+    <h1 class="h2 fw-bold mb-1">Dettaglio {{ config().title.toLowerCase() }}</h1>
+    <p class="text-secondary mb-0">Visualizzazione singolo elemento della tabella {{ config().endpoint }}.</p>
+  </div>
+  @if (item(); as current) {
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary rounded-pill px-4" [routerLink]="['/anagrafici/tipologie', config().kind, idOf(current), 'modifica']">
+        <i class="bi bi-pencil-square me-1"></i> Modifica
+      </a>
+      <button type="button" class="btn btn-outline-danger rounded-pill px-4" (click)="openDeleteConfirm()">
+        <i class="bi bi-trash3 me-1"></i> Cancella
+      </button>
+    </div>
+  }
+</div>
+
+@if (message(); as msg) {
+  <div class="alert alert-{{ msg.type }} rounded-4 shadow-sm d-flex align-items-start gap-3" role="alert">
+    <i class="bi" [class.bi-check-circle-fill]="msg.type === 'success'" [class.bi-exclamation-triangle-fill]="msg.type !== 'success'"></i>
+    <div>
+      <div class="fw-semibold">{{ msg.title }}</div>
+      <div>{{ msg.detail }}</div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card gw-card">
+    <div class="card-body text-center py-5">
+      <div class="spinner-border text-primary mb-3" role="status"></div>
+      <div>Caricamento dettaglio...</div>
+    </div>
+  </div>
+} @else if (item(); as current) {
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card gw-card">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="icon-bubble"><i class="bi {{ config().icon }} fs-5"></i></span>
+            <div>
+              <div class="text-secondary small">Descrizione</div>
+              <h2 class="h3 fw-bold mb-0">{{ descrizioneOf(current) }}</h2>
+            </div>
+          </div>
+
+          <dl class="row mb-0 gy-3">
+            <dt class="col-sm-4 text-secondary">Codice</dt>
+            <dd class="col-sm-8"><span class="badge text-bg-primary-subtle text-primary-emphasis border">#{{ idOf(current) }}</span></dd>
+
+            <dt class="col-sm-4 text-secondary">Tabella API</dt>
+            <dd class="col-sm-8">{{ config().endpoint }}</dd>
+
+            <dt class="col-sm-4 text-secondary">Campo codice</dt>
+            <dd class="col-sm-8"><code>{{ config().idField }}</code></dd>
+
+            <dt class="col-sm-4 text-secondary">Campo descrizione</dt>
+            <dd class="col-sm-8"><code>{{ config().descriptionField }}</code></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card gw-card h-100">
+        <div class="card-body p-4">
+          <h3 class="h5 fw-bold mb-3">Azioni rapide</h3>
+          <div class="d-grid gap-2">
+            <a class="btn btn-gw-primary rounded-pill" [routerLink]="['/anagrafici/tipologie', config().kind, idOf(current), 'modifica']">
+              Modifica voce
+            </a>
+            <a class="btn btn-outline-primary rounded-pill" [routerLink]="['/anagrafici/tipologie', config().kind, 'nuovo']">
+              Nuova voce
+            </a>
+            <button class="btn btn-outline-danger rounded-pill" type="button" (click)="openDeleteConfirm()">
+              Cancella voce
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmDeleteVisible()) {
+  @if (item(); as current) {
+    <div class="gw-modal-backdrop"></div>
+    <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title h5">
+              <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Conferma cancellazione
+            </h2>
+            <button type="button" class="btn-close" aria-label="Chiudi" (click)="closeDeleteConfirm()"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-1">Vuoi cancellare definitivamente questa voce?</p>
+            <div class="p-3 rounded-4 bg-light border mt-3">
+              <div class="fw-semibold">{{ descrizioneOf(current) }}</div>
+              <div class="small text-secondary">Codice {{ idOf(current) }}</div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light rounded-pill px-4" (click)="closeDeleteConfirm()" [disabled]="deleting()">Annulla</button>
+            <button type="button" class="btn btn-danger rounded-pill px-4" (click)="confirmDelete()" [disabled]="deleting()">
+              @if (deleting()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+              }
+              Cancella
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+}
